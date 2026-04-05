@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>💜 Tebak K-Pop 💜</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      width: 100%; min-height: 100vh; overflow-x: hidden; overflow-y: auto;
+      font-family: 'Poppins', sans-serif; touch-action: pan-y pinch-zoom;
+      /* 🎨 GIRLY PINK GRADIENT THEME */
+      background: linear-gradient(-45deg, #ffdde1, #ee9ca7, #d4a5e5, #b5e7ff, #ffdde1, #ff9a9e);
+      background-size: 400% 400%;
+      animation: kpopGradientMove 15s ease infinite;
+      color: #5a2d82;
+      position: relative;
+    }
+
+    @keyframes kpopGradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ✨ K-Pop Background Elements */
+    .kpop-bg-deco { position: fixed; pointer-events: none; z-index: 1; opacity: 0.6; }
+    .star { font-size: clamp(15px, 3vw, 25px); color: rgba(255,255,255,0.8); animation: starTwinkle 3s ease-in-out infinite; }
+    .heart-bg { font-size: clamp(20px, 4vw, 35px); color: rgba(255,105,180,0.6); animation: heartFloat 6s ease-in-out infinite; }
+    
+    @keyframes starTwinkle { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.3); opacity: 1; } }
+    @keyframes heartFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(10deg); } }
+
+    /* 🎀 Lightsticks (Bottom) */
+    .lightstick {
+      position: fixed; bottom: -120px; width: 20px; height: 90px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,182,193,0.5));
+      border-radius: 10px 10px 4px 4px; z-index: 3;
+      animation: lsWave 3s ease-in-out infinite;
+      box-shadow: 0 0 20px rgba(255,182,193,0.6);
+    }
+    .lightstick::before {
+      content:''; position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+      width:28px; height:28px; background:radial-gradient(circle,#fff,#ff69b4);
+      border-radius:50%; box-shadow:0 0 30px #ff69b4;
+      animation: lsGlow 1s ease-in-out infinite alternate;
+    }
+    .lightstick:nth-child(1){left:10%;animation-delay:0s;}
+    .lightstick:nth-child(2){left:30%;animation-delay:0.6s;}
+    .lightstick:nth-child(3){left:50%;animation-delay:1.2s;}
+    .lightstick:nth-child(4){left:70%;animation-delay:1.8s;}
+    .lightstick:nth-child(5){left:90%;animation-delay:2.4s;}
+    @keyframes lsWave { 0%,100%{transform:translateY(0) rotate(-10deg);} 50%{transform:translateY(-15px) rotate(10deg);} }
+    @keyframes lsGlow { from{box-shadow:0 0 20px #ff69b4;transform:translateX(-50%) scale(1);} to{box-shadow:0 0 40px #ff69b4;transform:translateX(-50%) scale(1.2);} }
+
+    /* 🎵 Music Visualizer */
+    .music-visualizer { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:3px; align-items:flex-end; height:20px; z-index:100; pointer-events:none; }
+    .music-bar-viz { width:3px; background:rgba(255,255,255,0.9); border-radius:2px; animation:vizBounce 0.8s ease-in-out infinite; }
+    .music-bar-viz:nth-child(1){height:6px;animation-delay:0s;}
+    .music-bar-viz:nth-child(2){height:12px;animation-delay:0.1s;}
+    .music-bar-viz:nth-child(3){height:8px;animation-delay:0.2s;}
+    .music-bar-viz:nth-child(4){height:14px;animation-delay:0.05s;}
+    .music-bar-viz:nth-child(5){height:9px;animation-delay:0.15s;}
+    @keyframes vizBounce { 0%,100%{transform:scaleY(0.6);} 50%{transform:scaleY(1.2);} }
+
+    /* 🔊 Mute button */
+    .mute-btn { position:fixed; top:15px; right:15px; width:44px; height:44px; border-radius:50%; font-size:18px; z-index:100; padding:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.35); backdrop-filter:blur(10px); border:2px solid rgba(255,255,255,0.6); cursor:pointer; transition:all 0.3s ease; box-shadow:0 3px 12px rgba(0,0,0,0.1); }
+    .mute-btn:hover { background:rgba(255,255,255,0.6); transform:scale(1.1); }
+    .mute-btn.muted { background:rgba(255,100,100,0.4); border-color:rgba(255,100,100,0.7); }
+
+    /* 📺 Screen */
+    .screen { width:100%; min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:clamp(50px,10vw,70px) 15px 60px 15px; z-index:20; transition:all 0.5s ease; position:relative; }
+    .screen.hidden { display:none; opacity:0; pointer-events:none; }
+
+    /* 🏷️ Title */
+    .title { font-size:clamp(2rem,9vw,3.8rem); font-weight:800; color:#fff; text-shadow:0 4px 25px rgba(255,105,180,0.6); margin-bottom:15px; letter-spacing:2px; display:flex; align-items:center; gap:clamp(8px,2vw,15px); line-height:1.2; }
+    .title-heart { font-size:clamp(1.5rem,6vw,2.5rem); animation:heartBeatTitle 1.2s ease-in-out infinite; filter:drop-shadow(0 0 10px rgba(255,255,255,0.8)); }
+    @keyframes heartBeatTitle { 0%,100%{transform:scale(1);} 15%{transform:scale(1.2);} 30%{transform:scale(1);} 45%{transform:scale(1.15);} }
+
+    /* 🇰🇷 Korean text */
+    .korean { font-family:'Gaegu',cursive; font-size:clamp(1.2rem,5vw,2rem); color:#fff; font-weight:700; margin:8px 0; display:flex; align-items:center; gap:10px; justify-content:center; text-shadow:0 2px 15px rgba(255,105,180,0.4); }
+    .korean-emoji { font-size:clamp(1.2rem,3.5vw,1.8rem); animation:emojiBounce 1.8s ease-in-out infinite; }
+    @keyframes emojiBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+
+    .subtitle { font-size:clamp(0.95rem,3.2vw,1.15rem); color:rgba(255,255,255,0.95); font-weight:600; margin:12px 0 25px 0; text-shadow:0 2px 10px rgba(0,0,0,0.1); }
+
+    /* 🎴 Card (Glassmorphism) */
+    .card { background:rgba(255,255,255,0.35); backdrop-filter:blur(25px); -webkit-backdrop-filter:blur(25px); border:2px solid rgba(255,255,255,0.5); border-radius:clamp(22px,5vw,32px); padding:clamp(20px,5vw,35px); width:min(90vw,480px); box-shadow:0 15px 45px rgba(255,105,180,0.25),inset 0 0 25px rgba(255,255,255,0.2); position:relative; overflow:hidden; animation:cardFloat 4s ease-in-out infinite; z-index: 21; }
+    @keyframes cardFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    .card::before { content:''; position:absolute; top:0;left:0;right:0;bottom:0; background:linear-gradient(135deg,rgba(255,255,255,0.4) 0%,rgba(255,255,255,0.05) 100%); border-radius:inherit; pointer-events:none; }
+
+    .card-label { font-size:clamp(0.9rem,3vw,1rem); color:rgba(255,255,255,0.95); font-weight:600; margin-bottom:18px; display:flex; align-items:center; justify-content:center; gap:8px; }
+
+    input { width:100%; padding:clamp(12px,3vw,16px) 18px; border-radius:clamp(15px,4vw,22px); border:2px solid rgba(255,255,255,0.7); background:rgba(255,255,255,0.95); font-size:16px !important; margin:14px 0; transition:all 0.3s ease; font-family:'Poppins',sans-serif; text-align:center; font-weight:600; color:#ff69b4; }
+    input:focus { outline:none; border-color:#ff69b4; box-shadow:0 0 25px rgba(255,105,180,0.5); background:white; transform:scale(1.02); }
+    input::placeholder { color:#ffb6c1; font-weight:500; }
+
+    .btn-group { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:10px; }
+    button { padding:clamp(11px,2.5vw,15px) clamp(20px,5vw,32px); border-radius:50px; border:none; font-weight:700; font-size:clamp(0.9rem,3vw,1rem); cursor:pointer; transition:all 0.3s ease; display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; letter-spacing:0.5px; position:relative; overflow:hidden; }
+    button:active { transform:scale(0.97); }
+
+    .btn-primary { background:linear-gradient(135deg,#ff69b4,#da70d6); color:white; box-shadow:0 8px 25px rgba(255,105,180,0.5); }
+    .btn-primary:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 12px 35px rgba(255,105,180,0.6); }
+
+    .btn-secondary { background:rgba(255,255,255,0.4); color:#fff; border:2px solid rgba(255,255,255,0.7); box-shadow:0 4px 15px rgba(0,0,0,0.08); }
+    .btn-secondary:hover { background:rgba(255,255,255,0.6); transform:translateY(-3px) scale(1.05); }
+
+    .how-to-list { text-align:left; margin:18px 0; }
+    .how-to-list li { margin:12px 0; font-size:clamp(0.85rem,3vw,0.95rem); line-height:1.5; display:flex; align-items:flex-start; gap:10px; list-style:none; font-weight:500; color:rgba(90,45,130,0.85); }
+    .how-to-list li::before { content:"✨"; font-size:16px; flex-shrink:0; }
+
+    .question-box { font-size:clamp(1rem,4.5vw,1.35rem); padding:16px; border-radius:22px; background:linear-gradient(135deg,rgba(255,255,255,0.7),rgba(255,255,255,0.4)); color:#5a2d82; font-weight:700; margin:14px 0; min-height:60px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 25px rgba(255,105,180,0.2); border:2px solid rgba(255,255,255,0.6); line-height:1.4; text-align:center; }
+
+    #result { margin:10px 0; font-weight:700; font-size:clamp(1rem,3.5vw,1.15rem); min-height:24px; line-height:1.3; }
+    #result.correct { color:#22c55e; text-shadow:0 0 10px rgba(34,197,94,0.4); }
+    #result.wrong { color:#ef4444; text-shadow:0 0 10px rgba(239,68,68,0.4); }
+
+    .score-box { background:rgba(255,255,255,0.4); padding:11px 22px; border-radius:18px; margin:10px 0; font-weight:700; font-size:clamp(0.95rem,3.5vw,1.15rem); border:2px solid rgba(255,255,255,0.5); color:#5a2d82; }
+
+    .player-name { font-size:clamp(1rem,3.5vw,1.2rem); margin:8px 0; padding:7px 18px; background:rgba(255,255,255,0.4); border-radius:18px; display:inline-flex; align-items:center; gap:8px; border:2px solid rgba(255,255,255,0.5); font-weight:700; color:#5a2d82; }
+
+    .progress { width:min(88vw,400px); height:8px; background:rgba(255,255,255,0.4); border-radius:10px; margin:14px 0; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,0.1); }
+    .progress-bar { height:100%; background:linear-gradient(90deg,#ff69b4,#da70d6,#9b6dd7); border-radius:10px; transition:width 0.5s ease; box-shadow:0 0 10px rgba(255,105,180,0.6); }
+
+    .rank-badge { display:inline-block; padding:12px 26px; background:linear-gradient(135deg,#ff69b4,#9b6dd7); border-radius:50px; font-weight:800; font-size:clamp(1rem,3.5vw,1.2rem); margin:14px 0; color:white; box-shadow:0 8px 25px rgba(255,105,180,0.5); }
+
+    .q-info { font-size:clamp(0.8rem,2.5vw,0.9rem); color:rgba(90,45,130,0.6); font-weight:600; margin-top:8px; }
+
+    /* Confetti & emoji effects */
+    .confetti { position:fixed; width:clamp(6px,2vw,10px); height:clamp(6px,2vw,10px); animation:confettiFall 2.5s ease-out forwards; pointer-events:none; z-index:50; border-radius:50%; }
+    @keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;} 100%{transform:translateY(100vh) rotate(600deg) scale(0.4);opacity:0;} }
+
+    .float-emoji { position:fixed; font-size:clamp(22px,6vw,32px); animation:emojiFloatUp 2.5s ease-out forwards; pointer-events:none; z-index:50; filter:drop-shadow(0 0 8px rgba(255,105,180,0.6)); }
+    @keyframes emojiFloatUp { 0%{transform:translateY(0) scale(0.4);opacity:1;} 100%{transform:translateY(-180px) scale(1.3);opacity:0;} }
+
+    /* 📱 Responsive */
+    @media (max-width:480px) {
+      .screen { padding:clamp(50px,12vw,65px) 12px 50px 12px; }
+      .card { padding:16px; border-radius:24px; }
+      .mute-btn { top:12px; right:12px; }
+      .music-visualizer { bottom:14px; }
+      .btn-group { flex-direction:column; align-items:center; }
+      button { width:100%; max-width:230px; }
+      .lightstick { width:16px; height:70px; }
+      .lightstick::before { width:22px; height:22px; top:-12px; }
+    }
+
+    @media (min-width:768px) { .card { padding:30px; } .title { letter-spacing:4px; } }
+
+    input,textarea,select { font-size:16px !important; }
+  </style>
+</head>
+<body>
+
+  <!-- K-Pop Background Decorations -->
+  <div class="kpop-bg-deco star" style="top:15%;left:10%;animation-delay:0s">✨</div>
+  <div class="kpop-bg-deco star" style="top:25%;right:15%;animation-delay:1s;font-size:15px">⭐</div>
+  <div class="kpop-bg-deco heart-bg" style="top:60%;left:12%;animation-delay:2s">💖</div>
+  <div class="kpop-bg-deco star" style="top:80%;right:20%;animation-delay:3s">✨</div>
+  <div class="kpop-bg-deco heart-bg" style="top:40%;left:85%;animation-delay:1.5s;font-size:25px">💜</div>
+  <div class="kpop-bg-deco star" style="top:10%;right:30%;animation-delay:2.5s;font-size:18px">🌟</div>
+
+  <!-- K-Pop Lightsticks (Bottom) -->
+  <div class="lightstick"></div><div class="lightstick"></div><div class="lightstick"></div>
+  <div class="lightstick"></div><div class="lightstick"></div>
+
+  <!-- Music Visualizer -->
+  <div class="music-visualizer" id="musicViz">
+    <div class="music-bar-viz"></div><div class="music-bar-viz"></div>
+    <div class="music-bar-viz"></div><div class="music-bar-viz"></div>
+    <div class="music-bar-viz"></div>
+  </div>
+
+  <!-- Mute -->
+  <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+
+  <!-- LOBBY -->
+  <div id="lobby" class="screen">
+    <h1 class="title">
+      <span class="title-heart">💜</span>TEBAK K-POP<span class="title-heart">💜</span>
+    </h1>
+    <div class="korean">
+      <span class="korean-emoji"></span>케이팝 퀴즈<span class="korean-emoji">🌸</span>
+    </div>
+    <p class="subtitle">Siap jadi K-Pop Expert? ✨</p>
+    <div class="card">
+      <div class="card-label">👇 Masukkan namamu untuk mulai:</div>
+      <input type="text" id="playerName" placeholder="Nama kamu..." maxlength="20" autocomplete="off" onkeypress="handleLobbyEnter(event)">
+      <div class="btn-group">
+        <button class="btn-primary" onclick="goToHowToPlay()">💖 Mulai Game</button>
+        <button class="btn-secondary" onclick="showHowToPlay()">❓ Cara Bermain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div id="howToPlay" class="screen hidden">
+    <h1 class="title"><span class="title-heart">📋</span>Cara Bermain</h1>
+    <div class="korean"><span class="korean-emoji">💡</span>게임 방법<span class="korean-emoji">✨</span></div>
+    <div class="card">
+      <ul class="how-to-list">
+        <li>Ketik jawaban di kolom yang tersedia</li>
+        <li>Tekan <strong>"Jawab"</strong> atau tombol <strong>Enter</strong></li>
+        <li>Benar? 💖 Score +1 + Efek spesial!</li>
+        <li>Salah? 💭 Jawaban benar ditampilkan</li>
+        <li>Tekan <strong>"Next"</strong> untuk lanjut soal berikutnya</li>
+        <li>Kumpulkan score tertinggi! 🏆</li>
+      </ul>
+      <p style="margin-top:14px;font-size:clamp(0.8rem,2.5vw,0.9rem);color:rgba(90,45,130,0.6);font-weight:500;">💡 Jawaban tidak case-sensitive ya! ✨</p>
+      <div class="btn-group" style="margin-top:18px;">
+        <button class="btn-primary" onclick="startGame()">💖 Mulai Game</button>
+        <button class="btn-secondary" onclick="backToLobby()">🔙 Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="screen hidden">
+    <div class="player-name" id="displayName">💜 Player</div>
+    <div class="progress"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="card">
+      <div class="question-box" id="question">Loading...</div>
+      <input type="text" id="answer" placeholder="Ketik jawabanmu..." autocomplete="off" onkeypress="handleEnter(event)">
+      <div class="btn-group">
+        <button class="btn-primary" onclick="check()">💖 Jawab</button>
+        <button class="btn-secondary" onclick="next()">Next ➡️</button>
+      </div>
+      <p id="result"></p>
+      <div class="score-box">🏆 Score: <span id="score">0</span> / <span id="total">15</span></div>
+    </div>
+    <p class="q-info">Soal <span id="currentQ">1</span> dari <span id="maxQ">15</span> ✨</p>
+  </div>
+
+  <!-- END -->
+  <div id="endScreen" class="screen hidden">
+    <h1 class="title"><span class="title-heart">🎉</span>축하합니다!<span class="title-heart">🎉</span></h1>
+    <div class="korean"><span class="korean-emoji">🌸</span>게임 완료!<span class="korean-emoji">💜</span></div>
+    <p class="subtitle">You did amazing! 💅✨</p>
+    <div class="card">
+      <p style="font-size:clamp(1rem,3.5vw,1.2rem);font-weight:700;color:#5a2d82;margin-bottom:10px;">👏 Hebat, <span id="endName" style="color:#ff69b4;"></span>!</p>
+      <div class="score-box" style="font-size:clamp(1.3rem,5vw,2rem);margin:14px 0;">🏆 Final: <span id="finalScore" style="color:#ff69b4;font-weight:800;">0</span></div>
+      <div id="rankBadge" class="rank-badge"></div>
+      <p id="rankText" style="font-size:clamp(0.85rem,3vw,1rem);color:rgba(90,45,130,0.7);font-weight:600;"></p>
+      <div class="btn-group" style="margin-top:18px;">
+        <button class="btn-primary" onclick="restartGame()">🔄 Main Lagi</button>
+        <button class="btn-secondary" onclick="backToLobby()">🏠 Ke Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio - PRELOAD AUTO -->
+  <audio id="lobbyMusic" loop preload="auto"><source src="lagu.korea.mp3" type="audio/mpeg"></audio>
+  <audio id="gameMusic" loop preload="auto"><source src="music game korea.mp3" type="audio/mpeg"></audio>
+  <audio id="correctSound" preload="auto"><source src="correct.mp3" type="audio/mpeg"></audio>
+  <audio id="wrongSound" preload="auto"><source src="wrong.mp3" type="audio/mpeg"></audio>
+  <audio id="winSound" preload="auto"><source src="win.mp3" type="audio/mpeg"></audio>
+
+  <script>
+    const questions=[
+      ["BLACK + PINK","BLACKPINK"],["Fandom BTS?","ARMY"],["EXO Love ____","SHOT"],
+      ["TWICE Cheer ____","UP"],["Lisa dari grup?","BLACKPINK"],["Lagu 'Love Dive' dari grup apa?","IVE"],
+      ["Fandom TWICE?","ONCE"],["BTS singkatan dari?","BANGTAN"],["NewJeans 'Super ____'","SHY"],
+      ["AESPA 'Next ____'","LEVEL"],["ITZY 'Dalla ____'","DALLA"],["Lagu 'MANIAC' dari grup?","STRAY KIDS"],
+      ["Lagu 'Back Door' dari grup?","STRAY KIDS"],["Fandom EXO?","EXO-L"],["BLACKPINK 'Kill ____'","THIS LOVE"]
+    ];
+
+    let currentIndex=0,score=0,playerName="K-Poper",isMuted=false,currentMusic='lobby',musicStarted=false;
+    const isMobile=window.innerWidth<768;
+
+    const lobbyMusic=document.getElementById('lobbyMusic');
+    const gameMusic=document.getElementById('gameMusic');
+    const correctSound=document.getElementById('correctSound');
+    const wrongSound=document.getElementById('wrongSound');
+    const winSound=document.getElementById('winSound');
+
+    // Volume tinggi
+    lobbyMusic.volume=0.9; gameMusic.volume=0.85;
+    correctSound.volume=0.8; wrongSound.volume=0.8; winSound.volume=0.8;
+
+    // Fungsi Play Lobby
+    function playLobbyMusic(){
+      if(isMuted) return;
+      if(lobbyMusic.paused){
+        lobbyMusic.volume = 0.9;
+        gameMusic.pause();
+        lobbyMusic.play().then(()=>{
+          currentMusic='lobby';musicStarted=true;
+        }).catch(()=>{});
+      }
+    }
+
+    // Fungsi Play Game
+    function playGameMusic(){
+      if(isMuted) return;
+      lobbyMusic.pause();
+      gameMusic.currentTime=0;
+      gameMusic.volume=0.85;
+      gameMusic.play().then(()=>{currentMusic='game';}).catch(()=>{});
+    }
+
+    function stopAllMusic(){lobbyMusic.pause();gameMusic.pause();}
+
+    function showConfetti(){
+      const colors=['#ff69b4','#da70d6','#ffb6c1','#e6e6fa','#f59e0b','#9b6dd7','#c084fc'];
+      const count=isMobile?20:40;
+      for(let i=0;i<count;i++){setTimeout(()=>{
+        const c=document.createElement('div');c.className='confetti';
+        c.style.left=Math.random()*100+'%';c.style.background=colors[Math.floor(Math.random()*colors.length)];
+        document.body.appendChild(c);setTimeout(()=>c.remove(),2500);
+      },i*(isMobile?60:40));}
+    }
+
+    function showEmojis(){
+      const emojis=['💜','💖','✨','🌸','💅','👑','🩷',''];
+      const count=isMobile?8:15;
+      for(let i=0;i<count;i++){setTimeout(()=>{
+        const e=document.createElement('div');e.className='float-emoji';
+        e.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+        e.style.left=Math.random()*80+10+'%';e.style.bottom='30%';
+        document.body.appendChild(e);setTimeout(()=>e.remove(),2500);
+      },i*(isMobile?120:80));}
+    }
+
+    function showScreen(id){
+      document.querySelectorAll('.screen').forEach(s=>{s.classList.add('hidden');s.style.opacity='0';});
+      const t=document.getElementById(id);t.classList.remove('hidden');
+      setTimeout(()=>{t.style.opacity='1';},50);window.scrollTo(0,0);
+    }
+
+    function backToLobby(){stopAllMusic();playLobbyMusic();showScreen('lobby');document.getElementById('playerName').value='';}
+    function showHowToPlay(){const n=document.getElementById('playerName').value.trim();if(n)playerName=n;showScreen('howToPlay');}
+    function goToHowToPlay(){const n=document.getElementById('playerName').value.trim();if(n)playerName=n;showScreen('howToPlay');}
+
+    function startGame(){
+      currentIndex=0;score=0;updateScore();updateProgress();playGameMusic();
+      showScreen('game');loadQuestion();setTimeout(()=>document.getElementById('answer').focus(),250);
+    }
+
+    function loadQuestion(){
+      if(currentIndex<questions.length){
+        document.getElementById('question').textContent=questions[currentIndex][0];
+        document.getElementById('answer').value='';document.getElementById('result').textContent='';
+        document.getElementById('result').className='';
+        document.getElementById('currentQ').textContent=currentIndex+1;updateProgress();
+      }
+    }
+
+    function updateProgress(){document.getElementById('progressBar').style.width=((currentIndex/questions.length)*100)+'%';}
+    function updateScore(){document.getElementById('score').textContent=score;document.getElementById('total').textContent=questions.length;}
+
+    function check(){
+      const a=document.getElementById('answer').value.trim().toUpperCase();
+      const c=questions[currentIndex][1];const r=document.getElementById('result');
+      if(a===c){r.textContent='💖 BENAR! DAEBAK! ✨';r.className='correct';score++;updateScore();
+        if(!isMuted){correctSound.currentTime=0;correctSound.play().catch(()=>{});}showEmojis();showConfetti();
+      }else{r.textContent='💭 Salah! Jawaban: '+c;r.className='wrong';
+        if(!isMuted){wrongSound.currentTime=0;wrongSound.play().catch(()=>{});}
+      }
+    }
+
+    function next(){currentIndex++;if(currentIndex>=questions.length)endGame();else loadQuestion();}
+
+    function endGame(){
+      showScreen('endScreen');document.getElementById('finalScore').textContent=score;
+      const p=(score/questions.length)*100;let rank,emoji,bg;
+      if(p===100){rank='PERFECT! 👑';emoji='💖';bg='linear-gradient(135deg,#ff69b4,#da70d6)';}
+      else if(p>=80){rank='ULTIMATE FAN! ✨';emoji='💜';bg='linear-gradient(135deg,#c084fc,#a855f7)';}
+      else if(p>=60){rank='GREAT JOB! 💅';emoji='🌸';bg='linear-gradient(135deg,#ffb6c1,#ff69b4)';}
+      else if(p>=40){rank='KEEP GOING! 💪';emoji='🤍';bg='linear-gradient(135deg,#e6e6fa,#dda0dd)';}
+      else{rank='TRY AGAIN! 💜';emoji='';bg='linear-gradient(135deg,#dda0dd,#ffb6c1)';}
+      document.getElementById('rankBadge').textContent=`${emoji} ${rank}`;
+      document.getElementById('rankBadge').style.background=bg;
+      document.getElementById('endName').textContent=playerName;
+      document.getElementById('rankText').innerHTML=`Score: ${score}/${questions.length} (${p}%)<br>${p>=60?'💜 SARANGHAE! Amazing!':'💜 FIGHTING! Try again!'}`;
+      showConfetti();showEmojis();if(!isMuted&&p>=60)winSound.play().catch(()=>{});
+    }
+
+    function restartGame(){currentIndex=0;score=0;updateScore();updateProgress();playGameMusic();showScreen('game');loadQuestion();}
+
+    function toggleMute(){
+      isMuted=!isMuted;const btn=document.getElementById('muteBtn');const viz=document.getElementById('musicViz');
+      if(isMuted){btn.innerHTML='🔇';btn.classList.add('muted');
+        [lobbyMusic,gameMusic,correctSound,wrongSound,winSound].forEach(a=>a.muted=true);viz.style.display='none';
+      }else{btn.innerHTML='🔊';btn.classList.remove('muted');
+        [lobbyMusic,gameMusic,correctSound,wrongSound,winSound].forEach(a=>a.muted=false);viz.style.display='flex';
+        if(currentMusic==='lobby'){lobbyMusic.volume=0.9;lobbyMusic.play().catch(()=>{});}
+        else{gameMusic.volume=0.85;gameMusic.play().catch(()=>{});}
+      }
+    }
+
+    function handleEnter(e){if(e.key==='Enter')check();}
+    function handleLobbyEnter(e){if(e.key==='Enter')goToHowToPlay();}
+
+    // 🚀 INSTANT PLAY LOGIC (SUPER FAST)
+    window.addEventListener('load',()=>{
+      lobbyMusic.muted = false;
+      lobbyMusic.volume = 0.9;
+      
+      // Coba langsung play tanpa delay
+      var playPromise = lobbyMusic.play();
+
+      if (playPromise !== undefined) {
+        playPromise.then(_ => {
+          currentMusic='lobby';musicStarted=true;
+        }).catch(error => {
+          // Jika browser memblokir, aktifkan secepat mungkin saat user sentuh layar
+          const unlockAudio = () => {
+            lobbyMusic.volume = 0.9;
+            lobbyMusic.play().catch(()=>{});
+            currentMusic='lobby';musicStarted=true;
+            ['click', 'touchstart', 'keydown'].forEach(e => document.removeEventListener(e, unlockAudio));
+          };
+          ['click', 'touchstart', 'keydown'].forEach(e => document.addEventListener(e, unlockAudio, {once:true}));
+        });
+      }
+    });
+
+    // Background interval ringan
+    setInterval(()=>{
+      if(Math.random()>0.8){
+        // Optional: Create extra sparkles if needed, keeping it simple now for performance
+      }
+    },5000);
+  </script>
+</body>
+</html>
